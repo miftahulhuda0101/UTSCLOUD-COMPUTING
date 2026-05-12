@@ -1,0 +1,47 @@
+# Laravel & Environment
+.env
+.env.backup
+.env.*.backup
+.env.local
+.phpunit.result.cache
+
+# Dependencies
+/node_modules
+/vendor
+composer.lock
+package-lock.json
+
+# Build & Compiled Assets
+/public/hot
+/public/storage
+/storage/*.key
+/bootstrap/cache
+/dist
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+/storage/logs/*.log
+
+# Database
+*.sqlite
+*.sqlite-journal
+database.sqlite
+
+# Testing
+/coverage
+.phpunit.cache
+
+# Mac
+.AppleDouble
+.AppleDual

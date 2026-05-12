@@ -1,0 +1,71 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT: http://ministack:4566
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      CACHE_STORE: dynamodb
+      DYNAMODB_ENDPOINT: http://ministack:4566
+      DYNAMODB_CACHE_TABLE: laravel_cache
+      QUEUE_CONNECTION: sqs
+      SQS_PREFIX: http://ministack:4566/000000000000
+      SQS_QUEUE: ecomap
+    depends_on:
+      ministack-setup:
+        condition: service_completed_successfully
+    volumes:
+      - ./database:/var/www/html/database
+      - ./storage:/var/www/html/storage
+
+  worker:
+    build: .
+    command: php artisan queue:work --sleep=1 --tries=1
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT: http://ministack:4566
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
+      CACHE_STORE: dynamodb
+      DYNAMODB_ENDPOINT: http://ministack:4566
+      DYNAMODB_CACHE_TABLE: laravel_cache
+      QUEUE_CONNECTION: sqs
+      SQS_PREFIX: http://ministack:4566/000000000000
+      SQS_QUEUE: ecomap
+    depends_on:
+      ministack-setup:
+        condition: service_completed_successfully
+    volumes:
+      - ./database:/var/www/html/database
+      - ./storage:/var/www/html/storage
+
+  ministack:
+    image: ministackorg/ministack:latest
+    ports:
+      - "4567:4566"
+    environment:
+      AWS_DEFAULT_REGION: us-east-1
+
+  ministack-setup:
+    image: amazon/aws-cli:2.15.0
+    depends_on:
+      - ministack
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://ministack:4566
+      DYNAMODB_CACHE_TABLE: laravel_cache
+      SQS_QUEUE: ecomap
+    volumes:
+      - ./docker/ministack/setup.sh:/setup.sh:ro
+    entrypoint: ["/bin/sh", "/setup.sh"]
